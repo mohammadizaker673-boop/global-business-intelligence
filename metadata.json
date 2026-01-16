@@ -1,0 +1,9 @@
+
+{
+  "name": "Global Economic Intelligence (GEI)",
+  "description": "A world-class business intelligence platform for tracking business lifecycle, growth trends, and physical-to-legal data mapping across global cities.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone"
+  ]
+}

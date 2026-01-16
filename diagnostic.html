@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GEI Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #1a1a1a; color: white; }
+        .box { border: 2px solid #4CAF50; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .error { border-color: #f44336; }
+        .success { border-color: #4CAF50; }
+    </style>
+</head>
+<body>
+    <h1>GEI System Diagnostic</h1>
+    
+    <div class="box" id="backend-status">
+        <h3>Backend API Test</h3>
+        <p id="backend-result">Testing...</p>
+    </div>
+    
+    <div class="box" id="data-display">
+        <h3>Database Content</h3>
+        <p id="data-result">Loading...</p>
+    </div>
+    
+    <script>
+        console.log('✓ JavaScript is running');
+        
+        // Test backend API
+        fetch('http://localhost:5000/api/businesses?limit=3')
+            .then(response => {
+                console.log('API Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('API Data received:', data);
+                const backendBox = document.getElementById('backend-status');
+                const backendResult = document.getElementById('backend-result');
+                
+                backendBox.className = 'box success';
+                backendResult.innerHTML = `
+                    <strong>✓ Backend Working!</strong><br>
+                    Total businesses: ${data.total}<br>
+                    Businesses returned: ${data.businesses ? data.businesses.length : 0}
+                `;
+                
+                // Display businesses
+                const dataResult = document.getElementById('data-result');
+                if (data.businesses && data.businesses.length > 0) {
+                    let html = '<ul>';
+                    data.businesses.forEach(b => {
+                        html += `<li><strong>${b.name}</strong> - ${b.city}, ${b.country}</li>`;
+                    });
+                    html += '</ul>';
+                    dataResult.innerHTML = html;
+                    document.getElementById('data-display').className = 'box success';
+                } else {
+                    dataResult.innerHTML = '<strong>No businesses found</strong>';
+                    document.getElementById('data-display').className = 'box error';
+                }
+            })
+            .catch(error => {
+                console.error('API Error:', error);
+                const backendBox = document.getElementById('backend-status');
+                const backendResult = document.getElementById('backend-result');
+                
+                backendBox.className = 'box error';
+                backendResult.innerHTML = `
+                    <strong>✗ Backend Failed!</strong><br>
+                    Error: ${error.message}<br>
+                    <em>Check if backend server is running on port 5000</em>
+                `;
+                
+                document.getElementById('data-result').innerHTML = 'Cannot load data - backend offline';
+                document.getElementById('data-display').className = 'box error';
+            });
+    </script>
+</body>
+</html>
